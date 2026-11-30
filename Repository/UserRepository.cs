@@ -1,4 +1,5 @@
-﻿using Entity;
+﻿using DTO;
+using Entity;
 using Entity.Models;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json;
@@ -29,10 +30,10 @@ namespace Repository
   
         }
 
-        public async Task<User> Post(UserLogin userLogin)
+        public async Task<User> Post(UserLoginDTO userLoginDTO)
         {
            
-            return await _dbContent.Users.Where(user => user.Email == userLogin.Email && user.Password == userLogin.Password).FirstOrDefaultAsync();
+            return await _dbContent.Users.Where(user => user.Email == userLoginDTO.Email && user.Password == userLoginDTO.Password).FirstOrDefaultAsync();
                 
           
         }

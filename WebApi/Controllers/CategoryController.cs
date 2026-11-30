@@ -1,4 +1,6 @@
-﻿using Entity.Models;
+﻿using AutoMapper;
+using DTO;
+using Entity.Models;
 using Microsoft.AspNetCore.Mvc;
 using Repository;
 using Service;
@@ -12,19 +14,25 @@ namespace WebApi.Controllers
     public class CategoryController : ControllerBase
     {
       ICategoryService categoryService;
-        public CategoryController(ICategoryService categoryService)
+        IMapper mapper;
+        public CategoryController(ICategoryService categoryService, IMapper mapper)
         {
             this.categoryService = categoryService;
+            this.mapper = mapper;
         }
         // GET: api/<CategoryController>
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<Category>>> Get()
+        public async Task<ActionResult<IEnumerable<CategoryDTO>>> Get()
         {
          
 
             IEnumerable<Category> categories = await categoryService.GetCategories();
+
             if (categories != null)
-                return Ok(categories);
+            {
+                IEnumerable<CategoryDTO> categoriesDTO= mapper.Map<IEnumerable<Category>, IEnumerable<CategoryDTO>>(categories);
+                return Ok(categoriesDTO);
+            }
             else
                 return NotFound();
         }

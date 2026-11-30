@@ -26,9 +26,13 @@ builder.Services.AddTransient<IUserRepository, UserRepository>();
 
 builder.Services.AddTransient<IPasswordService, PasswordService>();
 
+builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
+
 builder.Services.AddDbContext<StoreExContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString
     ("School")), ServiceLifetime.Transient);
 builder.Host.UseNLog();
+
+
 
 var app = builder.Build();
 

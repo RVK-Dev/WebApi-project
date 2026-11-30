@@ -1,4 +1,6 @@
-﻿using Entity;
+﻿using AutoMapper;
+using DTO;
+using Entity;
 using Entity.Models;
 using Microsoft.AspNetCore.Mvc;
 using Service;
@@ -13,22 +15,32 @@ namespace WebApi.Controllers
     {
 
         IProductsService productsService;
+        IMapper mapper;
 
-        public ProductsController(IProductsService productsService)
+        public ProductsController(IProductsService productsService, IMapper mapper)
         {
             this.productsService = productsService;
+            this.mapper = mapper;
         }
 
         // GET: api/<ProductsController>
         [HttpGet]
 
      
-        public async Task<ActionResult<(IEnumerable<Product> Items, int TotalCount)>> Get( string?name, string? desc
+        public async Task<ActionResult<IEnumerable<ProductResDTO>>> Get( string?name, string? desc
             , int? minPrice, int? MaxPrice, [FromQuery]  int?[] categoryIds)
         {
             IEnumerable<Product> products = await productsService.GetProductsAsync(name,  desc, minPrice, MaxPrice,categoryIds);
-            if (products!= null)
-                return Ok(products);
+
+
+
+
+            if (products != null)
+            {
+                IEnumerable<ProductResDTO> productResDTO = mapper.Map<IEnumerable<Product>, IEnumerable<ProductResDTO>>(products);
+
+                return Ok(productResDTO);
+            }
             else
                 return NotFound();
         }
