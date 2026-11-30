@@ -1,7 +1,9 @@
 using Entity.Models;
 using Microsoft.EntityFrameworkCore;
+using NLog.Web;
 using Repository;
 using Service;
+using NLog.Web;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -25,13 +27,14 @@ builder.Services.AddTransient<IUserRepository, UserRepository>();
 builder.Services.AddTransient<IPasswordService, PasswordService>();
 
 builder.Services.AddDbContext<StoreExContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString
-    ("Data Source=srv2\\pupils;Initial Catalog=Store-Ex;Integrated Security=True;Trust Server Certificate=True")), ServiceLifetime.Transient);
+    ("School")), ServiceLifetime.Transient);
+builder.Host.UseNLog();
 
 var app = builder.Build();
 
 
 // Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
+if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("School"))
 {
     app.MapOpenApi();
     app.UseSwaggerUI(options =>

@@ -15,9 +15,12 @@ namespace Service
             this.productsReposetory = ProductsReposetory;
         }
 
-        public async Task<IEnumerable<Product>> GetProductsAsync()
+       
+        public async Task<IEnumerable<Product>> GetProductsAsync(string? name, string? desc
+            , int? minPrice, int? MaxPrice, int?[] categoryIds)
         {
-            return await productsReposetory.GetProductsAsync();
+            return await productsReposetory.GetProductsAsync( name,  desc
+            ,  minPrice,  MaxPrice, categoryIds);
         }
 
     }

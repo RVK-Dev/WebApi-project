@@ -3,7 +3,7 @@
     "http": {
       "commandName": "Project",
       "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
+        "ASPNETCORE_ENVIRONMENT": "School"
       },
       "dotnetRunMessages": true,
       "applicationUrl": "http://localhost:5038"
@@ -11,7 +11,7 @@
     "https": {
       "commandName": "Project",
       "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
+        "ASPNETCORE_ENVIRONMENT": "School"
       },
       "dotnetRunMessages": true,
       "applicationUrl": "https://localhost:7192;http://localhost:5038"
@@ -21,7 +21,7 @@
       "launchBrowser": true,
       "launchUrl": "home.html",
       "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
+        "ASPNETCORE_ENVIRONMENT": "School"
       }
     }
   },

@@ -14,22 +14,21 @@ namespace WebApi.Controllers
     [ApiController]
     public class UsersController : ControllerBase
     {
+
         IPasswordService passwordService;
         IUserService userService;
-        public UsersController(IUserService userService, IPasswordService passwordService)
+        IConfiguration configuration;
+        private readonly ILogger<UsersController> logger;
+        public UsersController(IUserService userService, IPasswordService passwordService , IConfiguration configuration, ILogger<UsersController> logger)
         {
-          this.userService = userService;
+            this.userService = userService;
             this.passwordService = passwordService;
+            this.configuration = configuration;
+            this.logger = logger;
+            logger.LogInformation("the Aplicaition is working ");
 
         }
 
-        // GET: api/<UsersController>
-        [HttpGet]
-        public IEnumerable<string> Get()
-        {
-
-            return new string[] { "Riki", "Zeava" };
-        }
 
         // GET api/<UsersController>/5
         [HttpGet("{id}")]
@@ -46,9 +45,9 @@ namespace WebApi.Controllers
         [HttpPost]
         public async Task<ActionResult<User>> Post([FromBody] User user)
         {
-            
+            logger.LogInformation($" new user sign in. name:{user.Name} , password:{user.Password}, email:{user.Email} ");
             int StrengthOfPassword = passwordService.Post(user.Password);
-            if (StrengthOfPassword < 3)
+            if (StrengthOfPassword < configuration.GetValue<int>("PasswordStrong", 3))
                 return BadRequest();
 
            await userService.Post(user);
@@ -78,11 +77,7 @@ namespace WebApi.Controllers
             return Ok();
         }
 
-        // DELETE api/<UsersController>/5
-        [HttpDelete("{id}")]
-        public void Delete(int id)
-        {
-        }
+       
     }
 }
 

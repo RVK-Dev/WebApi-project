@@ -22,38 +22,17 @@ namespace WebApi.Controllers
         // GET: api/<ProductsController>
         [HttpGet]
 
-        public async Task<ActionResult<IEnumerable<Product>>> Get()
+     
+        public async Task<ActionResult<(IEnumerable<Product> Items, int TotalCount)>> Get( string?name, string? desc
+            , int? minPrice, int? MaxPrice, [FromQuery]  int?[] categoryIds)
         {
-            IEnumerable<Product> products = await productsService.GetProductsAsync();
-            if (products != null)
+            IEnumerable<Product> products = await productsService.GetProductsAsync(name,  desc, minPrice, MaxPrice,categoryIds);
+            if (products!= null)
                 return Ok(products);
             else
                 return NotFound();
         }
 
-        // GET api/<ProductsController>/5
-        [HttpGet("{id}")]
-        public string Get(int id)
-        {
-            return "value";
-        }
 
-        // POST api/<ProductsController>
-        [HttpPost]
-        public void Post([FromBody] string value)
-        {
-        }
-
-        // PUT api/<ProductsController>/5
-        [HttpPut("{id}")]
-        public void Put(int id, [FromBody] string value)
-        {
-        }
-
-        // DELETE api/<ProductsController>/5
-        [HttpDelete("{id}")]
-        public void Delete(int id)
-        {
-        }
     }
 }
