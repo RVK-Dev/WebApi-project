@@ -44,9 +44,11 @@ namespace WebApi.Controllers
 
         // POST api/<UsersController>
         [HttpPost]
+        //The assignment asks the registration to fail with 400 for a weak password; a POST with a weak password returns 500 here, check what the password service receives
         public async Task<ActionResult<User>> Post([FromBody] User user)
         {
             
+            //In C#, local variables are written in camelCase: strengthOfPassword
             int StrengthOfPassword = passwordService.Post(user.Password);
             if (StrengthOfPassword < 3)
                 return BadRequest();
@@ -80,6 +82,7 @@ namespace WebApi.Controllers
 
         // DELETE api/<UsersController>/5
         [HttpDelete("{id}")]
+        //The assignment asks all functions to use async/await: return Task and await the service
         public void Delete(int id)
         {
         }

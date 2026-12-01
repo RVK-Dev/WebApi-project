@@ -19,6 +19,7 @@ namespace WebApi.Controllers
 
         // GET: api/<OrdersController>
         [HttpGet]
+        //The assignment asks all functions to use async/await: return Task<IEnumerable<string>> and await the call
         public IEnumerable<string> Get()
         {
             return new string[] { "value1", "value2" };
