@@ -12,14 +12,16 @@ namespace WebApi
             {
                 CreateMap<User, UserResDTO>();
                 CreateMap<UserReqDTO, User>();
-                CreateMap<Product, ProductResDTO>();
+
+            CreateMap<Product, ProductResDTO>()
+               .ForCtorParam("CategoryName", options => options.MapFrom(src => src.Category.CategoryName));
+
                 CreateMap<Category, CategoryDTO>();
 
                 CreateMap<OrderItem,OrderItemDTO>().ReverseMap();
-                CreateMap<Order,OrderResDTO>();
 
-            
-            CreateMap<OrderReqDTO, Order>();
+                CreateMap<Order,OrderResDTO>();
+                CreateMap<OrderReqDTO, Order>();
 
 
 

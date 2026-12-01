@@ -12,7 +12,7 @@ namespace DTO
 
         string ProductName,
 
-        int CategoryName,
+        string CategoryName,
 
         int Price,
 
