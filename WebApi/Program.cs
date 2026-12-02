@@ -24,6 +24,7 @@ builder.Services.AddTransient<IUserRepository, UserRepository>();
 
 builder.Services.AddTransient<IPasswordService, PasswordService>();
 
+//The assignment asks to keep the connection string in appsettings and read it with IConfiguration. GetConnectionString takes the name of the connection string, not the string itself
 builder.Services.AddDbContext<StoreExContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString
     ("Data Source=srv2\\pupils;Initial Catalog=Store-Ex;Integrated Security=True;Trust Server Certificate=True")), ServiceLifetime.Transient);
 
