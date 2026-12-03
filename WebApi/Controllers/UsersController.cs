@@ -48,6 +48,7 @@ namespace WebApi.Controllers
         {
             
             int StrengthOfPassword = passwordService.Post(user.Password);
+            //The assignment asks to keep the password strength parameter in appsettings and read it with IConfiguration, not to write it in the code
             if (StrengthOfPassword < 3)
                 return BadRequest();
 
@@ -71,6 +72,7 @@ namespace WebApi.Controllers
         public async Task<ActionResult> Put(int id, [FromBody] User userToUpdate)
         {
             int strengthOfPassword = passwordService.Post(userToUpdate.Password);
+            //The assignment asks to keep the password strength parameter in appsettings and read it with IConfiguration, not to write it in the code
             if (strengthOfPassword < 3)
                 return BadRequest();
 

@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 
+//The assignment asks the entity's namespace to be exactly the Entities project's namespace (Entity), with no extra segments
 namespace Entity.Models;
 
 public partial class Product
