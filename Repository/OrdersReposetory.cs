@@ -23,7 +23,9 @@ namespace Repository
 
         public async Task<Order> GetOrderById(int id)
         {
-            return await db.Orders.FindAsync(id);
+            return await db.Orders
+                .Include(order => order.OrderItems)
+                .FirstOrDefaultAsync(order => order.Id == id);
         }
 
     }

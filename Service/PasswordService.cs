@@ -8,10 +8,14 @@ namespace Service
 {
     public class PasswordService : IPasswordService
     {
+        private const int EmptyPasswordScore = 0;
+
         public int Post(string password)
         {
-            int res = Zxcvbn.Core.EvaluatePassword(password).Score;
-            return res;
+            if (string.IsNullOrEmpty(password))
+                return EmptyPasswordScore;
+
+            return Zxcvbn.Core.EvaluatePassword(password).Score;
         }
     }
 }

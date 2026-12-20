@@ -1,6 +1,5 @@
 ﻿using Entity.Models;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Identity.Client;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -25,7 +24,9 @@ namespace Repository
             //    .Take(skip).Include(product => product.Category).ToListAsync();
             //var total = await query.CountAsync();
 
-            return await _dbContext.Products.Where(product =>
+            return await _dbContext.Products
+           .Include(product => product.Category)
+           .Where(product =>
            (desc == null ? (true) : (product.Description.Contains(desc)))
            && (name == null ? (true) : (product.ProductName.Contains(name)))
            && ((minPrice == null) ? (true) : (product.Price >= minPrice))

@@ -53,10 +53,9 @@ namespace WebApi.Controllers
         [HttpPost]
         public async Task<ActionResult<User>> Post([FromBody] UserReqDTO userReqDTO)
         {
-            logger.LogInformation($" new user sign in. name:{userReqDTO.Name} , password:{userReqDTO.Password}, email:{userReqDTO.Email} ");
+            logger.LogInformation("New user sign up. Name: {Name}, Email: {Email}", userReqDTO.Name, userReqDTO.Email);
             
-            int StrengthOfPassword = passwordService.Post(userReqDTO.Password);
-            if (StrengthOfPassword < configuration.GetValue<int>("PasswordStrong", 3))
+            if (!IsPasswordStrongEnough(userReqDTO.Password))
                 return BadRequest();
 
             User user = mapper.Map<UserReqDTO, User>(userReqDTO);
@@ -78,15 +77,14 @@ namespace WebApi.Controllers
                 return Ok(userResDTO);
             }
             else
-                return NoContent();
+                return Unauthorized();
         }
 
         // PUT api/<UsersController>/5
         [HttpPut("{id}")]
         public async Task<ActionResult> Put(int id, [FromBody] UserReqDTO userToUpdate)
         {
-            int strengthOfPassword = passwordService.Post(userToUpdate.Password);
-            if (strengthOfPassword < 3)
+            if (!IsPasswordStrongEnough(userToUpdate.Password))
                 return BadRequest();
 
 
@@ -95,6 +93,9 @@ namespace WebApi.Controllers
             await userService.Put(id, user);
             return Ok();
         }
+
+        private bool IsPasswordStrongEnough(string password) =>
+            passwordService.Post(password) >= configuration.GetValue<int>("PasswordStrong", 3);
 
        
     }
