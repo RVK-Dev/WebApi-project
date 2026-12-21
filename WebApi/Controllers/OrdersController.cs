@@ -39,6 +39,11 @@ namespace WebApi.Controllers
         public async Task<ActionResult<OrderResDTO>> Post([FromBody] OrderReqDTO orderReqDTO)
         {
             Order order = mapper.Map<OrderReqDTO, Order>(orderReqDTO);
+            if (!await ordersService.SumOfOrdersValidation(order))
+            {
+                return BadRequest();
+            }
+
             await ordersService.PostOrder(order);
             OrderResDTO orderResDTO = mapper.Map<Order, OrderResDTO>(order);
 

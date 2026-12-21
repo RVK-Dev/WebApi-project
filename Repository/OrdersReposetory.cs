@@ -3,6 +3,7 @@ using Entity.Models;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Text;
 
 namespace Repository
@@ -26,6 +27,17 @@ namespace Repository
             return await db.Orders
                 .Include(order => order.OrderItems)
                 .FirstOrDefaultAsync(order => order.Id == id);
+        }
+        public async Task<Dictionary<int,int>> SumOfOrdersValidation(Order order)
+        {
+            var productIds = order.OrderItems.Select(oi => oi.ProductId).Distinct().ToList();
+            var prices = await db.Products
+                .Where(p => productIds.Contains(p.Id))
+                .ToDictionaryAsync(p => p.Id, p => p.Price ?? 0);
+
+
+            return prices;
+
         }
 
     }

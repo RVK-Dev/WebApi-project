@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using NLog.Web;
 using Repository;
 using Service;
-using NLog.Web;
+using WebApi;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -11,6 +11,10 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
+
+builder.Services.AddTransient<IRatingReposetory, RatingReposetory>();
+builder.Services.AddTransient<IRatingService, RatingService>();
+
 
 builder.Services.AddTransient<IOrdersReposetory, OrdersReposetory>();
 builder.Services.AddTransient<IOrdersService, OrdersService>();
@@ -29,16 +33,29 @@ builder.Services.AddTransient<IPasswordService, PasswordService>();
 builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
 
 builder.Services.AddDbContext<StoreExContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString
-    ("School")), ServiceLifetime.Transient);
+    ("StoreEx")), ServiceLifetime.Transient);
 builder.Host.UseNLog();
 
 
 
 var app = builder.Build();
+app.UseErrorHandlingMiddleware();
+app.MapWhen(context => context.Request.Path.ToString().Contains("/api"),
+    apiApp =>
+    {
+        apiApp.UseRouting();
+        apiApp.UseRatingMiddleware();
+        apiApp.UseEndpoints(endpoint =>
+        {
+        endpoint.MapControllers();
+        });
+
+    });
+
 
 
 // Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("School"))
+if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("School") || app.Environment.IsEnvironment("Home"))
 {
     app.MapOpenApi();
     app.UseSwaggerUI(options =>

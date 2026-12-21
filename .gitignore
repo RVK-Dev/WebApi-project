@@ -1,13 +1,41 @@
-WebApi/obj/
-WebApi/bin/
-.vs/
-bin/
-obj/
+# Build output
 [Bb]in/
 [Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+publish/
+*.nupkg
+
+# Visual Studio / Rider / VS Code
+.vs/
+.vscode/
+.idea/
 *.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.rsuser
 
+# Test results
+[Tt]est[Rr]esults/
+*.trx
+coverage*.xml
+coverage*.json
 
+# Logs
+*.log
+logs/
+Api/temp/
+
+# NLog config (contains SMTP credentials)
+nlog.config
+
+# Secrets
+secrets.json
+*.env
+.env
 
 # Claude Code personal settings
 .claude/settings.local.json

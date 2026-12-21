@@ -10,6 +10,8 @@ A back-end for an **online store**: a layered REST API in ASP.NET Core with a SQ
 - **Products** – list and filter by name, description, price range and categories.
 - **Categories** – list all categories.
 - **Orders** – place an order made of `OrderItem`s, get an order by id.
+- **Password** – score a password's strength from 0 to 4 (zxcvbn).
+- **Rating** – request tracking: every API request is saved to the `RATING` table. It has no controller.
 
 A small static front-end in `WebApi/wwwroot` (`home.html`, `UserDetails.html` + JS) calls the API with `fetch`.
 
@@ -25,6 +27,7 @@ A small static front-end in `WebApi/wwwroot` (`home.html`, `UserDetails.html` + 
 | PUT | `api/Users/{id}` | Update a user |
 | GET | `api/Orders/{id}` | Get an order |
 | POST | `api/Orders` | Place an order (201 Created) |
+| POST | `api/Password` | Password strength score, 0-4 (the body is a JSON string) |
 
 ## Commands
 
@@ -34,7 +37,7 @@ A small static front-end in `WebApi/wwwroot` (`home.html`, `UserDetails.html` + 
 - Run: `dotnet run --project WebApi --launch-profile https` (https://localhost:7192, http://localhost:5038)
 - Test: `dotnet test WebApi.slnx`
 - Run one test class: `dotnet test WebApi.slnx --filter "FullyQualifiedName~UsersApiTests"`
-- Swagger UI / OpenAPI JSON are only mapped when the environment is `Development` or `School`.
+- Swagger UI / OpenAPI JSON are only mapped when the environment is `Development`, `School` or `Home`.
 
 ## Architecture
 
@@ -42,7 +45,7 @@ Layered ASP.NET Core Web API (controllers + static HTML/JS front-end in `WebApi/
 
 `WebApi` → `Service` → `Repository` → `Entity`; `DTO` is referenced by `WebApi`, `Service` and `Repository`.
 
-- **Entity** – EF Core Power Tools–generated models (`Entity/efpt.config.json`, fluent API only). Regenerate them instead of editing by hand.
+- **Entity** – EF Core Power Tools–generated models (`Entity/efpt.config.json`, fluent API only). Regenerate them instead of editing by hand. Exception: `Rating.cs` (namespace `Entity`, not `Entity.Models`) and its mapping in `StoreExContext` were added by hand, so regenerating the context can remove them.
 - **Repository** – `*Reposetory` classes (note the spelling, used consistently: `IOrdersReposetory`, `ICatagoryReposetory`, but `IUserRepository`). `StoreExContext.cs` lives here, but its namespace is `Entity.Models`.
 - **Service** – thin business layer that mostly delegates to repositories; works with entities, not DTOs.
 - **WebApi** – controllers map between DTOs and entities using AutoMapper (`WebApi/Mapper.cs`, a single `UserMappingProfile` covering all entities). Controllers talk only to services.
@@ -56,7 +59,8 @@ DI registration is in `WebApi/Program.cs` (see Dependency Injection below). New 
 
 - **Unit** (`Unit/Controllers`, `Unit/Services`) – one class at a time, with its dependencies mocked.
 - **Integration** (`Integration/Repositories`, `Integration/Api`) – real repositories, or the whole app over HTTP through `CustomWebApplicationFactory`. Both use an in-memory SQLite database, so SQL Server is not needed.
-- **Fixtures** (`Fixtures`) – shared setup and seed data (`TestData.cs`). `ResetAndSeed()` clears the database and seeds it again.
+- **Fixtures** (`Fixtures`) – shared setup and seed data (`TestData.cs`). `ResetAndSeed()` creates the tables if needed, clears the database and seeds it again.
+- `RatingMiddleware` writes to the database on every `/api` request, so every API test needs the tables to exist, even for endpoints that don't use the database (e.g. `api/Password`).
 
 ## Core concepts
 
@@ -70,9 +74,14 @@ DI registration is in `WebApi/Program.cs` (see Dependency Injection below). New 
 - **Repository pattern** – hides all database code behind `I*Reposetory` interfaces, so services don't know about EF Core.
 - **Configuration and environments** – settings come from `appsettings.json` + `appsettings.{Environment}.json`, read through `IConfiguration`. The environment is chosen by `ASPNETCORE_ENVIRONMENT`.
 - **Logging** – `ILogger<T>` is injected and written by NLog. Never log passwords or other secrets.
-- **Middleware pipeline** – `Program.cs` sets the order every request passes through: HTTPS redirect → static files → authorization → controllers. Swagger/OpenAPI is added only in Development/School.
+- **Middleware pipeline** – `Program.cs` sets the order every request passes through. `ErrorHandlingMiddleware` is first: it catches unhandled exceptions, logs them and returns an empty `500`. Then `MapWhen` splits the pipeline:
+  - Path contains `/api`: routing → `RatingMiddleware` (saves the request through `IRatingService`) → controllers. This branch never returns to the main pipeline, so HTTPS redirect and `UseAuthorization` do **not** run for API requests. Middleware that should affect the API must be added inside this branch.
+  - Everything else: Swagger/OpenAPI (Development/School/Home only) → HTTPS redirect → static files → authorization.
+
 ## Configuration gotchas
 
-- Environment-specific settings: `appsettings.School.json`, `appsettings.Home.json`, `appsettings.Development.json`. `launchSettings.json` defaults to `ASPNETCORE_ENVIRONMENT=School`.
-- `Program.cs` reads connection string name `"School"` regardless of environment, so the `Home` environment needs a `School` key too (or the code needs changing).
-- Logging uses NLog (`WebApi/nlog.config`, copied to output; logs under `temp/` in the output dir).
+- Environment-specific settings: `appsettings.School.json`, `appsettings.Home.json`, `appsettings.Development.json`. `launchSettings.json` sets `ASPNETCORE_ENVIRONMENT=Home` in every profile.
+- `Program.cs` reads the connection string `StoreEx` in every environment, so each environment file needs that key. In `appsettings.Development.json` it is empty and must be filled in before use.
+- `PasswordStrong` is the minimum password score for register/update (3 if missing).
+- Logging uses NLog (`WebApi/nlog.config`, copied to output; daily JSON logs under `Api/temp/`, and errors also go to an email target).
+- `.mcp.json` points to a local Data API builder MCP server (`http://localhost:5000/mcp`), configured in `dab-config.json`: read-only access to the store tables, without `Users.Password`. It must be started separately and needs the `SCHOOL_CONNECTION` environment variable.

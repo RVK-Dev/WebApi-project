@@ -6,5 +6,8 @@ namespace Repository
     {
         Task<Order> PostOrder(Order order);
         Task<Order> GetOrderById(int id);
+
+       Task<Dictionary<int, int>> SumOfOrdersValidation(Order order);
+       
     }
 }
