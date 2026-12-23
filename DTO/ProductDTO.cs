@@ -8,6 +8,7 @@ namespace DTO
     public record ProductResDTO
     (
        
+        //In C#, properties are written in PascalCase: Id
         int id,
 
         string ProductName,
